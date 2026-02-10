@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Beautiful Clock</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  background:radial-gradient(circle,#0f172a,#020617);
+  color:#fff;
+  font-family:Arial, sans-serif;
+  overflow:hidden;
+}
+
+.creator{
+  position:absolute;
+  top:15px;
+  font-size:20px;
+  letter-spacing:2px;
+  color:#facc15;
+}
+
+.clock{
+  width:300px;
+  height:300px;
+  border-radius:50%;
+  background:#020617;
+  border:8px solid gold;
+  position:relative;
+  box-shadow:0 0 30px rgba(255,215,0,.6);
+}
+
+.number{
+  position:absolute;
+  width:100%;
+  height:100%;
+  text-align:center;
+  transform:rotate(var(--rot));
+}
+.number span{
+  display:block;
+  transform:rotate(calc(-1 * var(--rot)));
+  font-size:22px;
+  color:gold;
+}
+
+.hand{
+  position:absolute;
+  width:50%;
+  height:3px;
+  background:gold;
+  top:50%;
+  left:50%;
+  transform-origin:0%;
+  transform:rotate(90deg);
+  border-radius:10px;
+}
+
+.hour{height:5px;width:35%}
+.minute{height:4px;width:45%}
+.second{
+  height:2px;
+  background:red;
+}
+
+.center{
+  width:14px;
+  height:14px;
+  background:gold;
+  border-radius:50%;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+}
+
+.digital{
+  margin-top:20px;
+  font-size:32px;
+  letter-spacing:3px;
+  color:#facc15;
+}
+</style>
+</head>
+
+<body>
+
+<div class="creator">Created by Muhammad Jameer</div>
+
+<div class="clock">
+  <div class="hand hour" id="hour"></div>
+  <div class="hand minute" id="minute"></div>
+  <div class="hand second" id="second"></div>
+  <div class="center"></div>
+
+  <!-- Numbers -->
+  <div class="number" style="--rot:0deg"><span>12</span></div>
+  <div class="number" style="--rot:90deg"><span>3</span></div>
+  <div class="number" style="--rot:180deg"><span>6</span></div>
+  <div class="number" style="--rot:270deg"><span>9</span></div>
+</div>
+
+<div class="digital" id="digital">--:--:--</div>
+
+<script>
+let baseTime=null;
+let lastSync=null;
+
+function syncTime(){
+  fetch("http://worldtimeapi.org/api/timezone/Asia/Karachi")
+    .then(r=>r.json())
+    .then(d=>{
+      baseTime=new Date(d.datetime);
+      lastSync=Date.now();
+    })
+    .catch(()=>{});
+}
+
+function updateClock(){
+  if(!baseTime) return;
+  const now=new Date(baseTime.getTime()+(Date.now()-lastSync));
+
+  const h=now.getHours();
+  const m=now.getMinutes();
+  const s=now.getSeconds();
+
+  document.getElementById("hour").style.transform =
+    `rotate(${(h%12)*30 + m*0.5}deg)`;
+  document.getElementById("minute").style.transform =
+    `rotate(${m*6}deg)`;
+  document.getElementById("second").style.transform =
+    `rotate(${s*6}deg)`;
+
+  document.getElementById("digital").textContent =
+    now.toLocaleTimeString("en-GB");
+}
+
+syncTime();
+setInterval(syncTime,300000); // resync silently
+setInterval(updateClock,1000);
+</script>
+
+</body>
+  </html>
